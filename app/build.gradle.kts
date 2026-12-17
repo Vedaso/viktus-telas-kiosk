@@ -35,6 +35,7 @@ android {
             dimension = "dist"
             applicationId = "br.com.viktus.telas"
             versionNameSuffix = "-loja"
+            versionCode = 145 // own sequence: each Play upload needs a higher code, independent of the stick APK
             minSdk = 24 // Play Automatic Protection requires 24+; Telas sticks and TVs are Android 9+
             buildConfigField("int", "MIN_SDK_VERSION", "24")
             buildConfigField("boolean", "SELF_UPDATE", "false")
@@ -109,9 +110,8 @@ android {
 androidComponents {
     // The store build is signed with the Play upload key, never with the stick keystore.
     onVariants(selector().withFlavor("dist" to "store").withBuildType("release")) { variant ->
-        if (System.getenv("UPLOAD_STORE_FILE") != null) {
-            variant.signingConfig.setConfig(android.signingConfigs.getByName("upload"))
-        }
+        // Always the upload config: without UPLOAD_* the build fails instead of falling back to app/keystore.jks.
+        variant.signingConfig.setConfig(android.signingConfigs.getByName("upload"))
     }
 }
 

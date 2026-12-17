@@ -20,6 +20,20 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" tools:node="remove" />
 
+    <!-- Without QUERY_ALL_PACKAGES: keep the kiosk panel's Wi-Fi button and Apps list working on TVs whose
+         settings/launcher apps are not force-queryable (package visibility, Android 11+). -->
+    <queries>
+        <intent><action android:name="android.settings.WIFI_SETTINGS" /></intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+    </queries>
+
     <application>
         <service android:name=".services.LockTaskService" tools:node="remove" />
         <service android:name=".services.MqttForegroundService" tools:node="remove" />
