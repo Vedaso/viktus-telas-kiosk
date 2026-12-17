@@ -60,6 +60,8 @@ class ViktusTelasInterface(private val context: Context) {
     @Suppress("unused")
     @JavascriptInterface
     fun atualizar(url: String, sha256: String): String {
+        // Store build: Google Play updates the app; installing an APK from outside Play is forbidden there.
+        if (!BuildConfig.SELF_UPDATE) return "erro: app da loja, atualiza pelo Google Play"
         if (!url.startsWith(HOST_PERMITIDO)) return "erro: url fora do host permitido"
         if (emAndamento) return estadoAtual
         val pm = context.packageManager

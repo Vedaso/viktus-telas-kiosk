@@ -12,6 +12,15 @@ O que muda em relação ao original (branch `viktus`, a partir da tag `v0.26.19`
 - Botão Wi-Fi sem PIN (viktus.11, 30/09/2026): o painel do quiosque ganha **Wi-Fi**, que abre só a tela de rede do Android mesmo travado. Como device owner, o app põe o pacote de Configurações na lista do lock task só enquanto essa tela está aberta e o tira no `onResume` (`utils/wifiUtils.kt`); o resto das Configurações (reset, desinstalar) continua atrás de Destravar + 0000.
 - `scripts/publicar.sh` gera `ViktusTelas_v<versão>.apk` assinado e abre o Release (rascunho) da tag `v<versão>`; substituiu o `release.yaml` em 19/11/2026 (ver "Sem GitHub Actions" abaixo). Keystore e senhas no cofre do parque (`Claude/secrets/viktus-telas-kiosk/`; os secrets do repo no GitHub ficam sem uso). **Perder a keystore = não atualizar o app nos sticks instalados.**
 
+## Duas variantes (flavors), desde 17/12/2026
+
+| Flavor | Pacote | Para quê | Build |
+|---|---|---|---|
+| `kiosk` (padrão) | `br.com.viktus.telas.kiosk` | APK das TVs das lojas (stick, Downloader, kit). Se atualiza sozinho pela ponte `window.ViktusTelas`. | `scripts/publicar.sh` (`assembleKioskRelease`) |
+| `store` | `br.com.viktus.telas` | Google Play (conta de organização da Viktus). Sem autoatualização (`BuildConfig.SELF_UPDATE = false`: `atualizar()` só devolve erro), `minSdk` 24 (Proteção Automática do Play) e sem as permissões e serviços que o Telas não usa (`app/src/store/AndroidManifest.xml`: instalar APK, listar apps, câmera, microfone, localização, NFC, notificação, serviços em primeiro plano do MQTT e do lock task, UnifiedPush). | `sh scripts/loja.sh [apk]` → AAB assinado com a chave de upload |
+
+A chave de upload do Play fica em `Claude/secrets/viktus-telas-loja/` (`upload.jks` + `upload.env`); o Play App Signing guarda a chave do app. O build `kiosk` sai com o mesmo manifesto do APK publicado (badging e componentes conferidos em 17/12). A versão da loja é a do kiosk com o sufixo `-loja`; o player compara só os números, então nunca pede atualização a ela.
+
 Atualizar a partir do original: `git fetch upstream && git rebase <tag-nova>` na branch `viktus`; os conflitos ficam nos ~25 linhas acima.
 O que consome este APK: repo `viktus-telas`, `scripts/stick/` (kit do PC) e `/stick` (o próprio stick baixa).
 

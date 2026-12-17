@@ -20,6 +20,27 @@ android {
         buildConfigField("int", "MIN_SDK_VERSION", "$minSdk")
     }
 
+    // Viktus Telas: two distributions of the same app.
+    //  kiosk = the APK on the stores' TVs (br.com.viktus.telas.kiosk), unchanged, updates itself via window.ViktusTelas.
+    //  store = the Google Play build (br.com.viktus.telas): Play updates it, so no self-update and none of the
+    //          permissions the Telas player does not use (src/store/AndroidManifest.xml removes them).
+    flavorDimensions += "dist"
+    productFlavors {
+        create("kiosk") {
+            dimension = "dist"
+            isDefault = true
+            buildConfigField("boolean", "SELF_UPDATE", "true")
+        }
+        create("store") {
+            dimension = "dist"
+            applicationId = "br.com.viktus.telas"
+            versionNameSuffix = "-loja"
+            minSdk = 24 // Play Automatic Protection requires 24+; Telas sticks and TVs are Android 9+
+            buildConfigField("int", "MIN_SDK_VERSION", "24")
+            buildConfigField("boolean", "SELF_UPDATE", "false")
+        }
+    }
+
     buildFeatures {
         buildConfig = true
         compose = true
@@ -58,6 +79,16 @@ android {
                 keyPassword = System.getenv("KEY_PASSWORD")
             }
         }
+        // Play upload key (Play App Signing holds the app key). Lives in the vault, never in the repo:
+        // UPLOAD_STORE_FILE / UPLOAD_STORE_PASSWORD / UPLOAD_KEY_ALIAS / UPLOAD_KEY_PASSWORD.
+        create("upload") {
+            System.getenv("UPLOAD_STORE_FILE")?.let { path ->
+                storeFile = file(path)
+                storePassword = System.getenv("UPLOAD_STORE_PASSWORD")
+                keyAlias = System.getenv("UPLOAD_KEY_ALIAS")
+                keyPassword = System.getenv("UPLOAD_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -71,6 +102,15 @@ android {
             if (file("keystore.jks").exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }
+        }
+    }
+}
+
+androidComponents {
+    // The store build is signed with the Play upload key, never with the stick keystore.
+    onVariants(selector().withFlavor("dist" to "store").withBuildType("release")) { variant ->
+        if (System.getenv("UPLOAD_STORE_FILE") != null) {
+            variant.signingConfig.setConfig(android.signingConfigs.getByName("upload"))
         }
     }
 }

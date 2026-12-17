@@ -12,7 +12,7 @@
 #   2. Signing secrets come from Claude/secrets/viktus-telas-kiosk/keystore.env (parsed, never
 #      sourced) and release.jks, which is copied to app/keystore.jks (gitignored) and always removed
 #      on exit. Losing that keystore means the installed sticks can no longer update.
-#   3. gradlew assembleRelease, APK renamed to ViktusTelas_v<versionName>.apk.
+#   3. gradlew assembleKioskRelease (the stick flavor; the Play build is scripts/loja.sh), APK renamed to ViktusTelas_v<versionName>.apk.
 #   4. Draft release with the APK (draft: the owner publishes it by hand, as before), then a check
 #      that the release exists and carries the APK.
 #
@@ -58,13 +58,13 @@ git push origin "$TAG"
 
 cp "$KEYSTORE_SRC" app/keystore.jks
 
-echo "> assembleRelease"
+echo "> assembleKioskRelease"
 case "$(uname -s)" in
-  MINGW*|MSYS*|CYGWIN*) ./gradlew.bat assembleRelease --stacktrace ;;  # gradlew may have CRLF in a Windows checkout
-  *) sh gradlew assembleRelease --stacktrace ;;
+  MINGW*|MSYS*|CYGWIN*) ./gradlew.bat assembleKioskRelease --stacktrace ;;  # gradlew may have CRLF in a Windows checkout
+  *) sh gradlew assembleKioskRelease --stacktrace ;;
 esac
 
-OUT=app/build/outputs/apk/release
+OUT=app/build/outputs/apk/kiosk/release
 META="$OUT/output-metadata.json"
 [ -f "$META" ] || { echo "missing $META: build did not produce a release"; exit 1; }
 BUILT_NAME=$(grep -o '"versionName": *"[^"]*"' "$META" | head -1 | sed -E 's/.*: *"([^"]*)"/\1/')
